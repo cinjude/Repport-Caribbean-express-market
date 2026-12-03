@@ -3,11 +3,12 @@ from datetime import timedelta
 
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv()  # reads the .env file into os.environ
 
 
 def _database_url():
-
+    """Use DATABASE_URL if set, otherwise a local SQLite file.
+    Always use the psycopg (v3) driver for PostgreSQL."""
     url = os.environ.get("DATABASE_URL", "sqlite:///caribbean_market.db")
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
@@ -17,7 +18,6 @@ def _database_url():
 
 
 class Config:
-
     ENV_NAME = os.environ.get("APP_ENV", "development")
     IS_PRODUCTION = ENV_NAME == "production"
 
@@ -38,6 +38,8 @@ class Config:
         hours=int(os.environ.get("JWT_HOURS", 12)))
 
     CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:5173")
+
+    STORE_TIMEZONE = os.environ.get("STORE_TIMEZONE", "America/Port-au-Prince")
 
 
 class TestConfig(Config):

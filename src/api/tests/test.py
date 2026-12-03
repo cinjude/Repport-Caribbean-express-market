@@ -132,10 +132,9 @@ def test_transfer_day_paper_sheet(client):
     assert client.post(
         f"/api/transfer-days/{did}/close", headers=a).json["status"] == "closed"
     assert client.delete(
-        # closed
+
         f"/api/advances/{adv.json['id']}", headers=a).status_code == 409
 
-    # agent can't void; manager can
     assert client.post(
         f"/api/refunds/{r1.json['id']}/void", headers=a, json={"reason": "x"}).status_code == 403
     m = login(client, "manager")
@@ -150,7 +149,7 @@ def test_transfer_day_paper_sheet(client):
     assert client.post(
         f"/api/transfer-days/{did}/review", headers=m).json["status"] == "reviewed"
 
-    c = login(client, "cashier")  # cashiers never see transfers
+    c = login(client, "cashier")
     assert client.get(
         f"/api/transfer-days/{did}", headers=c).status_code == 403
     assert client.get("/api/companies", headers=c).status_code == 403
@@ -169,7 +168,7 @@ def test_shift_notes(client):
 
     assert client.get("/api/shift-notes/unread-count",
                       headers=a).json["unread"] == 1
-    # not her conversation
+    
     assert client.get(f"/api/shift-notes/{nid}", headers=c).status_code == 404
     assert client.post("/api/shift-notes", headers=a,
                        json={"recipient_id": 1, "text": "hi"}).status_code == 403
@@ -206,3 +205,123 @@ def test_users_and_companies(client):
     c = login(client, "cashier")
     assert client.get("/api/users", headers=c).status_code == 403
 
+
+def test_report_history(client):
+    c = login(client, "cashier")
+    rid = client.post("/api/register-reports/today", headers=c).json["id"]
+    client.put(f"/api/register-reports/{rid}", headers=c,
+               json={"total_sales": "100", "card_total": "40"})
+    client.put(f"/api/register-reports/{rid}", headers=c,
+               json={"total_sales": "100"})
+    client.post(f"/api/register-reports/{rid}/submit", headers=c)
+
+    m = login(client, "manager")
+    assert client.post(f"/api/register-reports/{rid}/reopen", headers=m,
+                       json={}).status_code == 400
+    client.post(f"/api/register-reports/{rid}/reopen", headers=m,
+                json={"reason": "Sales typed wrong"})
+    client.put(f"/api/register-reports/{rid}", headers=c,
+               json={"total_sales": "90"})
+    client.post(f"/api/register-reports/{rid}/submit", headers=c)
+    client.post(f"/api/register-reports/{rid}/review", headers=m)
+
+    events = client.get(
+        f"/api/register-reports/{rid}/history", headers=m).json["events"]
+    assert [e["action"] for e in events] == [
+        "opened", "edited", "submitted", "reopened", "edited", "submitted", "reviewed"]
+    assert events[2]["total_sales"] == "100.00"
+    assert events[3]["note"] == "Sales typed wrong"
+    assert events[3]["by"]["name"] == "Mgr"
+    assert client.get(f"/api/register-reports/{rid}/history",
+                      headers=c).status_code == 403
+
+
+def test_transfer_day_history(client):
+    a = login(client, "agent")
+    did = client.post("/api/transfer-days/today", headers=a).json["id"]
+    client.put(f"/api/transfer-days/{did}", headers=a, json={"coins": "2.50"})
+    client.put(f"/api/transfer-days/{did}", headers=a,
+               json={"coins": "2.50"})  # same: no row
+    client.put(f"/api/transfer-days/{did}",
+               headers=a, json={"note": "Over 2.50"})
+    client.post(f"/api/transfer-days/{did}/close", headers=a)
+
+    m = login(client, "manager")
+    assert client.post(f"/api/transfer-days/{did}/reopen", headers=m,
+                       json={}).status_code == 400
+    client.post(f"/api/transfer-days/{did}/reopen", headers=m,
+                json={"reason": "Coins miscounted"})
+    client.put(f"/api/transfer-days/{did}", headers=a, json={"coins": "0"})
+    client.post(f"/api/transfer-days/{did}/close", headers=a)
+    client.post(f"/api/transfer-days/{did}/review", headers=m)
+
+    events = client.get(
+        f"/api/transfer-days/{did}/history", headers=m).json["events"]
+    assert [e["action"] for e in events] == [
+        "opened", "edited", "edited", "closed", "reopened", "edited", "closed", "reviewed"]
+    # what it was when FIRST closed
+    assert events[3]["counted_cash"] == "2.50"
+    assert events[3]["difference"] == "2.50"
+    assert events[4]["note"] == "Coins miscounted"
+    assert client.get(f"/api/transfer-days/{did}/history",
+                      headers=a).status_code == 403
+
+
+def test_transfer_history_records_money_changes(client):
+    a = login(client, "agent")
+    # crashed before the model fix
+    day = client.post("/api/transfer-days/today", headers=a).json
+    did = day["id"]
+    ria = next(e for e in day["entries"] if e["company"]["name"] == "Ria")
+
+    client.put(f"/api/transfer-days/{did}/entries/{ria['id']}", headers=a,
+               json={"cash_amount": "100"})
+    refund = client.post(f"/api/transfer-days/{did}/refunds", headers=a,
+                         json={"company_id": ria["company"]["id"], "amount": "40",
+                               "reason": "Transfer failed"}).json
+    adv = client.post(f"/api/transfer-days/{did}/advances", headers=a,
+                      json={"person_name": "Jude", "amount": "5"}).json
+    client.delete(f"/api/advances/{adv['id']}", headers=a)
+
+    m = login(client, "manager")
+    client.post(f"/api/refunds/{refund['id']}/void",
+                headers=m, json={"reason": "Entered twice"})
+
+    events = client.get(
+        f"/api/transfer-days/{did}/history", headers=m).json["events"]
+    assert [e["action"] for e in events] == [
+        "opened", "entry_edited", "refund_added", "advance_added", "advance_removed", "refund_voided"]
+    assert events[1]["note"] == "Ria: cash 0.00 -> 100.00"
+    assert events[2]["refunds_total"] == "40.00"
+    assert events[3]["counted_cash"] == "5.00"
+    assert events[4]["counted_cash"] == "0.00"
+    assert events[5]["refunds_total"] == "0.00"
+
+
+def test_user_history(client):
+    m = login(client, "manager")
+    rose = client.post("/api/users", headers=m, json={
+        "name": "Rose", "username": "Rose", "password": "5678", "role": "cashier"}).json
+    # saved in lowercase
+    assert rose["username"] == "rose"
+
+    client.put(f"/api/users/{rose['id']}", headers=m,
+               json={"role": "transfer_agent", "password": "9999"})
+    client.put(f"/api/users/{rose['id']}", headers=m,
+               json={"name": "Rose"})  # nothing changed
+    client.put(f"/api/users/{rose['id']}",
+               headers=m, json={"is_active": False})
+
+    events = client.get(
+        f"/api/users/{rose['id']}/history", headers=m).json["events"]
+    assert [e["action"] for e in events] == [
+        "created", "updated", "password_reset", "updated"]
+    assert events[1]["note"] == "role cashier -> transfer_agent"
+    assert events[2]["by"]["name"] == "Mgr"
+    # the PIN is never in the history
+    assert "9999" not in str(events)
+    assert events[3]["note"] == "disabled"
+
+    c = login(client, "cashier")
+    assert client.get(
+        f"/api/users/{rose['id']}/history", headers=c).status_code == 403

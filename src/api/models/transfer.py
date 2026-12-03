@@ -33,17 +33,15 @@ class TransferDay(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     business_date = db.Column(db.Date, nullable=False,
-                              unique=True, index=True)  # one close per day
+                              unique=True, index=True)
     agent_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
 
-    # --- what the agent types during the count ---
     coins = db.Column(Numeric(10, 2), nullable=False,
-                      default=Decimal("0.00"))        # added to counted
+                      default=Decimal("0.00"))
     change_fund = db.Column(Numeric(10, 2), nullable=False, default=Decimal(
-        "0.00"))  # kept for tomorrow, NOT counted
-    note = db.Column(db.Text)  # explanation if the drawer is short / over
+        "0.00"))
+    note = db.Column(db.Text)
 
-    # --- workflow ---
     status = enum_column(DayStatus, default=DayStatus.OPEN)
     closed_at = db.Column(db.DateTime(timezone=True))
     reviewed_at = db.Column(db.DateTime(timezone=True))
@@ -76,7 +74,6 @@ class TransferDay(db.Model):
     advances = db.relationship(
         "Advance", back_populates="day", cascade="all, delete-orphan")
 
-    # ---- factory: one entry per active company + the 6 bill lines ----
     @classmethod
     def start(cls, agent, business_date):
         day = cls(agent=agent, business_date=business_date)
@@ -90,19 +87,17 @@ class TransferDay(db.Model):
                      for d in BILL_DENOMINATIONS]
         return day
 
-    # ---- calculated values ----
     @property
     def active_refunds(self):
-        """Voided refunds stay in the database for history but don't count."""
         return [r for r in self.refunds if not r.is_voided]
 
     @property
     def gross_cash(self):
-        return sum((e.cash_amount for e in self.entries), Decimal("0.00"))
+        return sum((Decimal(e.cash_amount or 0) for e in self.entries), Decimal("0.00"))
 
     @property
     def card_total(self):
-        return sum((e.card_amount for e in self.entries), Decimal("0.00"))
+        return sum((Decimal(e.card_amount or 0) for e in self.entries), Decimal("0.00"))
 
     @property
     def refunds_total(self):
@@ -110,7 +105,6 @@ class TransferDay(db.Model):
 
     @property
     def expected_cash(self):
-        """The GRAND TOTAL on the paper sheet: cash in - refunds. Example: 14548.65"""
         return self.gross_cash - self.refunds_total
 
     @property
@@ -232,8 +226,8 @@ class Refund(db.Model):
         "transfer_company.id"), nullable=False)
     amount = db.Column(Numeric(10, 2), nullable=False)
     reason = db.Column(db.String(50), nullable=False,
-                       default="Other")  # one of REFUND_REASONS
-    reference = db.Column(db.String(100))  # receipt / transfer number
+                       default="Other")
+    reference = db.Column(db.String(100))
     note = db.Column(db.Text)
 
     created_by_id = db.Column(
@@ -241,7 +235,6 @@ class Refund(db.Model):
     created_at = db.Column(db.DateTime(timezone=True),
                            nullable=False, default=utcnow)
 
-    # --- void instead of delete: history is never erased ---
     voided_at = db.Column(db.DateTime(timezone=True))
     voided_by_id = db.Column(db.Integer, db.ForeignKey("user.id"))
     void_reason = db.Column(db.String(255))
@@ -319,10 +312,10 @@ class Advance(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     day_id = db.Column(db.Integer, db.ForeignKey(
         "transfer_day.id", ondelete="CASCADE"), nullable=False)
-    # text, because the person may not have an account
+
     person_name = db.Column(db.String(100), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey(
-        "user.id"))  # optional link if they do
+        "user.id"))
     amount = db.Column(Numeric(10, 2), nullable=False)
     note = db.Column(db.String(255))
     created_at = db.Column(db.DateTime(timezone=True),

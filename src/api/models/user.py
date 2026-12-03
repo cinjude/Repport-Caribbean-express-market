@@ -3,6 +3,7 @@ import enum
 from datetime import datetime, timezone
 from .base import utcnow, enum_column
 from werkzeug.security import check_password_hash, generate_password_hash
+from sqlalchemy .orm import validates
 
 
 class Role(enum.Enum):
@@ -40,12 +41,15 @@ class User(db.Model):
         return check_password_hash(self.password_hash, raw_password)
 
     def has_role(self, *roles):
-        """user.has_role(Role.MANAGER, Role.CASHIER) -> True / False"""
         return self.role in roles
 
     @property
     def is_manager(self):
         return self.role == Role.MANAGER
+
+    @validates("username")
+    def _clean_username(self, key, value):
+        return (value or "").strip().lower()
 
     def serialize(self):
         return {

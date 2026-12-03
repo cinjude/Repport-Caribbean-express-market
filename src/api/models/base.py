@@ -26,6 +26,7 @@ class DayStatus(enum.Enum):
     CLOSED = "closed"
     REVIEWED = "reviewed"
 
+
 class Department(enum.Enum):
     SALES_REGISTER = "sales_register"
     MONEY_TRANSFER = "money_transfer"
@@ -57,3 +58,34 @@ REFUND_REASONS = (
     "Payout to receiver",
     "Other",
 )
+
+
+class ReportAction(enum.Enum):
+    OPENED = "opened"
+    EDITED = "edited"
+    BILLS_EDITED = "bills_edited"
+    SUBMITTED = "submitted"
+    REOPENED = "reopened"
+    REVIEWED = "reviewed"
+
+
+class DayAction(enum.Enum):
+    OPENED = "opened"
+    EDITED = "edited"
+    ENTRY_ADDED = "entry_added"
+    ENTRY_EDITED = "entry_edited"
+    BILLS_EDITED = "bills_edited"
+    REFUND_ADDED = "refund_added"
+    REFUND_EDITED = "refund_edited"
+    REFUND_VOIDED = "refund_voided"
+    ADVANCE_ADDED = "advance_added"
+    ADVANCE_REMOVED = "advance_removed"
+    CLOSED = "closed"
+    REOPENED = "reopened"
+    REVIEWED = "reviewed"
+
+
+class UserAction(enum.Enum):
+    CREATED = "created"
+    UPDATED = "updated"
+    PASSWORD_RESET = "password_reset"

@@ -1,9 +1,8 @@
-
 from flask import Blueprint, jsonify
 
 from decorators import current_user, role_required
 from extensions import db
-from models import Role, TransferCompany, TransferEntry
+from models import DayAction, Role, TransferCompany, TransferDayEvent, TransferEntry, money
 from utils.errors import ApiError
 from utils.permissions import load_day, require_open
 from utils.validation import get_json, get_or_404, parse_int, parse_money
@@ -15,7 +14,8 @@ entries_bp = Blueprint("entries", __name__, url_prefix="/api/transfer-days")
 @role_required(Role.TRANSFER_AGENT, Role.MANAGER)
 def add_entry(day_id):
     """Example: the manager adds a new company in the afternoon; today's close needs its column."""
-    day = load_day(current_user(), day_id)
+    user = current_user()
+    day = load_day(user, day_id)
     require_open(day)
     company_id = parse_int(get_json().get(
         "company_id"), "company_id", minimum=1)
@@ -28,6 +28,8 @@ def add_entry(day_id):
 
     entry = TransferEntry(day=day, company=company)
     db.session.add(entry)
+    TransferDayEvent.record(
+        day, user, DayAction.ENTRY_ADDED, note=company.name)
     db.session.commit()
     return jsonify(entry.serialize()), 201
 
@@ -35,7 +37,8 @@ def add_entry(day_id):
 @entries_bp.put("/<int:day_id>/entries/<int:entry_id>")
 @role_required(Role.TRANSFER_AGENT, Role.MANAGER)
 def update_entry(day_id, entry_id):
-    day = load_day(current_user(), day_id)
+    user = current_user()
+    day = load_day(user, day_id)
     require_open(day)
     entry = get_or_404(TransferEntry, entry_id, "Entry")
     if entry.day_id != day.id:
@@ -43,6 +46,8 @@ def update_entry(day_id, entry_id):
         raise ApiError("Entry not found.", 404)
 
     data = get_json()
+    old_cash, old_card = entry.cash_amount, entry.card_amount
+
     if "cash_amount" in data:
         cash = parse_money(data["cash_amount"], "cash_amount")
         if cash < entry.refunds_total:
@@ -59,5 +64,13 @@ def update_entry(day_id, entry_id):
                 f"{entry.company.name} doesn't take card payments.", field="card_amount")
         entry.card_amount = card
 
-    db.session.commit()
+    changes = []
+    if entry.cash_amount != old_cash:
+        changes.append(f"cash {money(old_cash)} -> {money(entry.cash_amount)}")
+    if entry.card_amount != old_card:
+        changes.append(f"card {money(old_card)} -> {money(entry.card_amount)}")
+    if changes:
+        TransferDayEvent.record(day, user, DayAction.ENTRY_EDITED,
+                                note=f"{entry.company.name}: " + ", ".join(changes))
+        db.session.commit()
     return jsonify(entry.serialize()), 200

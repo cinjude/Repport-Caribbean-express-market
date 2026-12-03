@@ -1,7 +1,8 @@
 
+
 from app import app
 from extensions import db
-from models import User, Role, seed_companies
+from models import Role, User, seed_companies
 
 USERS = [
     {"name": "Admin Manager",  "username": "manager",
@@ -20,7 +21,6 @@ def seed_users():
             continue
         user = User(name=data["name"], username=data["username"],
                     role=data["role"], is_active=True)
-
         user.set_password(data["password"])
         db.session.add(user)
         print(f"  created: {data['username']} ({data['role'].value})")
@@ -28,6 +28,11 @@ def seed_users():
 
 
 def run():
+    if app.config.get("IS_PRODUCTION"):
+        raise SystemExit(
+            "seed.py is for development only.\n"
+            "On the server use: flask seed-companies, then flask create-manager")
+
     with app.app_context():
         print("Seeding users...")
         seed_users()
