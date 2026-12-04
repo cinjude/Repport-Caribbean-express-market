@@ -1,10 +1,11 @@
 """R  python -m pytest -q"""
 import pytest
-
+from datetime import date
 from app import create_app
 from config import TestConfig
 from extensions import db
-from models import Role, User, seed_companies
+from models import Role, User, seed_companies, RegisterBillCount, Role, TransferBillCount, TransferDay, User, seed_companies
+#
 
 
 @pytest.fixture()
@@ -24,9 +25,9 @@ def client():
         db.drop_all()
 
 
-def login(client, username):
+def login(client, username, password="1234"):
     res = client.post("/api/auth/login",
-                      json={"username": username, "password": "1234"})
+                      json={"username": username, "password": password})
     assert res.status_code == 200, res.json
     return {"Authorization": f"Bearer {res.json['token']}"}
 
@@ -168,7 +169,7 @@ def test_shift_notes(client):
 
     assert client.get("/api/shift-notes/unread-count",
                       headers=a).json["unread"] == 1
-    
+
     assert client.get(f"/api/shift-notes/{nid}", headers=c).status_code == 404
     assert client.post("/api/shift-notes", headers=a,
                        json={"recipient_id": 1, "text": "hi"}).status_code == 403
@@ -325,3 +326,260 @@ def test_user_history(client):
     c = login(client, "cashier")
     assert client.get(
         f"/api/users/{rose['id']}/history", headers=c).status_code == 403
+
+
+def test_lists_only_show_your_own(client):
+    m = login(client, "manager")
+    client.post("/api/users", headers=m, json={
+        "name": "Rose", "username": "rose", "password": "5678", "role": "cashier"})
+    c = login(client, "cashier")
+    rose = login(client, "rose", "5678")
+
+    mine = client.post("/api/register-reports/today", headers=c).json
+    hers = client.post("/api/register-reports/today", headers=rose).json
+
+    items = client.get("/api/register-reports", headers=c).json["items"]
+    assert [r["id"] for r in items] == [mine["id"]]
+    assert client.get(
+        f"/api/register-reports/{hers['id']}", headers=c).status_code == 404
+
+    sneaky = client.get(
+        f"/api/register-reports?cashier_id={hers['cashier']['id']}", headers=c).json
+    assert [r["id"] for r in sneaky["items"]] == [mine["id"]]
+
+    today = mine["report_date"]
+    assert client.get("/api/register-reports", headers=m).json["total"] == 2
+    assert client.get(f"/api/register-reports?cashier_id={hers['cashier']['id']}",
+                      headers=m).json["total"] == 1
+    assert client.get(f"/api/register-reports?date={today}&status=draft",
+                      headers=m).json["total"] == 2
+    assert client.get(f"/api/register-reports?from={today}&to={today}",
+                      headers=m).json["total"] == 2
+    assert client.get("/api/register-reports?status=banana",
+                      headers=m).status_code == 400
+    assert client.get("/api/register-reports?date=yesterday",
+                      headers=m).status_code == 400
+
+    assert len(client.get("/api/overview",
+               headers=m).json["today"]["register_reports"]) == 2
+
+
+def test_second_agent_cant_use_todays_close(client):
+    m = login(client, "manager")
+    client.post("/api/users", headers=m, json={
+        "name": "Marc", "username": "marc", "password": "5678", "role": "transfer_agent"})
+    a = login(client, "agent")
+    marc = login(client, "marc", "5678")
+
+    client.post("/api/transfer-days/today", headers=a)
+    r = client.post("/api/transfer-days/today", headers=marc)
+
+    assert r.status_code == 409 and "Agent" in r.json["msg"]
+    assert client.get("/api/transfer-days", headers=marc).json["total"] == 0
+    assert client.get("/api/transfer-days?status=open",
+                      headers=m).json["total"] == 1
+    assert client.get("/api/transfer-days?status=banana",
+                      headers=m).status_code == 400
+
+
+def test_wrong_order_of_actions(client):
+    c = login(client, "cashier")
+    a = login(client, "agent")
+    m = login(client, "manager")
+
+    rid = client.post("/api/register-reports/today", headers=c).json["id"]
+    assert client.post(
+        f"/api/register-reports/{rid}/review", headers=m).status_code == 409
+    assert client.post(f"/api/register-reports/{rid}/reopen", headers=m,
+                       json={"reason": "x"}).status_code == 409
+
+    did = client.post("/api/transfer-days/today", headers=a).json["id"]
+    assert client.post(
+        f"/api/transfer-days/{did}/review", headers=m).status_code == 409
+    assert client.post(f"/api/transfer-days/{did}/reopen", headers=m,
+                       json={"reason": "x"}).status_code == 409
+
+
+def test_bill_count_rules(client):
+    c = login(client, "cashier")
+    rid = client.post("/api/register-reports/today", headers=c).json["id"]
+    url = f"/api/register-reports/{rid}/bills"
+
+    assert client.put(url, headers=c, json={"bills": []}).status_code == 400
+    assert client.put(url, headers=c, json={
+                      "bills": ["100"]}).status_code == 400
+    assert client.put(url, headers=c, json={
+        "bills": [{"denomination": 3, "quantity": 1}]}).status_code == 400
+    assert client.put(url, headers=c, json={
+        # more than 100 is fine
+        "bills": [{"denomination": 1, "quantity": 150}]}).status_code == 200
+
+    db.session.delete(RegisterBillCount.query.filter_by(
+        report_id=rid, denomination=50).first())
+    db.session.commit()
+    r = client.put(url, headers=c, json={
+                   "bills": [{"denomination": 50, "quantity": 2}]})
+    # 150 x $1 + 2 x $50
+    assert r.status_code == 200 and r.json["cash_counted"] == "250.00"
+
+    a = login(client, "agent")
+    did = client.post("/api/transfer-days/today", headers=a).json["id"]
+    turl = f"/api/transfer-days/{did}/bills"
+    assert client.put(turl, headers=a, json={
+        "bills": [{"denomination": 3, "quantity": 1}]}).status_code == 400
+    db.session.delete(TransferBillCount.query.filter_by(
+        day_id=did, denomination=50).first())
+    db.session.commit()
+    r = client.put(turl, headers=a, json={
+                   "bills": [{"denomination": 50, "quantity": 2}]})
+    assert r.status_code == 200 and r.json["totals"]["bills_total"] == "100.00"
+
+
+def test_entries_add_column_and_wrong_day(client):
+    m = login(client, "manager")
+    a = login(client, "agent")
+    did = client.post("/api/transfer-days/today", headers=a).json["id"]
+
+    mg = client.post("/api/companies", headers=m,
+                     json={"name": "MoneyGram"}).json
+    r = client.post(
+        f"/api/transfer-days/{did}/entries", headers=a, json={"company_id": mg["id"]})
+    assert r.status_code == 201
+    assert client.post(f"/api/transfer-days/{did}/entries", headers=a,
+
+                       json={"company_id": mg["id"]}).status_code == 409
+
+    agent = User.query.filter_by(username="agent").first()
+    old_day = TransferDay.start(agent, date(2020, 1, 1))
+    db.session.add(old_day)
+    db.session.commit()
+    old_entry_id = old_day.entries[0].id
+    assert client.put(f"/api/transfer-days/{did}/entries/{old_entry_id}", headers=a,
+                      json={"cash_amount": "1"}).status_code == 404
+
+
+def test_refund_edit_and_void_rules(client):
+    a = login(client, "agent")
+    m = login(client, "manager")
+    day = client.post("/api/transfer-days/today", headers=a).json
+    did = day["id"]
+    ria = next(e for e in day["entries"] if e["company"]["name"] == "Ria")
+    refunds_url = f"/api/transfer-days/{did}/refunds"
+
+    client.put(f"/api/transfer-days/{did}/entries/{ria['id']}", headers=a,
+               json={"cash_amount": "100"})
+    ref = client.post(refunds_url, headers=a, json={
+        "company_id": ria["company"]["id"], "amount": "40", "reason": "Other"}).json
+
+    assert client.post(refunds_url, headers=a, json={
+        "company_id": ria["company"]["id"], "amount": "1", "reason": "Because"}).status_code == 400
+    assert client.post(refunds_url, headers=a, json={
+        "company_id": 999, "amount": "1"}).status_code == 400
+
+    assert client.put(
+        f"/api/refunds/{ref['id']}", headers=a, json={"amount": "50"}).status_code == 403
+    assert client.put(
+        f"/api/refunds/{ref['id']}", headers=m, json={"amount": "101"}).status_code == 400
+    r = client.put(f"/api/refunds/{ref['id']}", headers=m,
+                   json={"amount": "100", "reason": "Transfer failed"})
+    assert r.status_code == 200 and r.json["amount"] == "100.00"
+
+    client.post(f"/api/refunds/{ref['id']}/void",
+                headers=m, json={"reason": "Test"})
+    assert client.post(f"/api/refunds/{ref['id']}/void", headers=m,
+                       json={"reason": "again"}).status_code == 409
+    assert client.put(
+        f"/api/refunds/{ref['id']}", headers=m, json={"amount": "10"}).status_code == 409
+    assert client.get(refunds_url, headers=a).json == []
+    assert len(client.get(
+        f"{refunds_url}?include_voided=1", headers=a).json) == 1
+
+    events = client.get(
+        f"/api/transfer-days/{did}/history", headers=m).json["events"]
+    assert any(e["action"] == "refund_edited" and "40.00 -> 100.00" in e["note"]
+               for e in events)
+
+
+def test_advance_linked_to_a_user(client):
+    a = login(client, "agent")
+    did = client.post("/api/transfer-days/today", headers=a).json["id"]
+    agent_id = client.get("/api/auth/me", headers=a).json["id"]
+    url = f"/api/transfer-days/{did}/advances"
+
+    adv = client.post(url, headers=a, json={
+        "person_name": "Agent", "amount": "10", "user_id": agent_id}).json
+    assert adv["user_id"] == agent_id
+    assert client.post(url, headers=a, json={
+        "person_name": "X", "amount": "10", "user_id": 999}).status_code == 404
+
+
+def test_companies_update_and_hide(client):
+    m = login(client, "manager")
+    a = login(client, "agent")
+    companies = client.get("/api/companies", headers=a).json
+    assert len(companies) == 7
+    vigo = next(c for c in companies if c["name"] == "Vigo")
+    ria = next(c for c in companies if c["name"] == "Ria")
+
+    assert client.put(
+        f"/api/companies/{ria['id']}", headers=m, json={"name": "VIGO"}).status_code == 409
+    assert client.put(
+        f"/api/companies/{vigo['id']}", headers=m, json={"name": "Vigo"}).status_code == 200
+    assert client.put(
+        f"/api/companies/{vigo['id']}", headers=a, json={"name": "X"}).status_code == 403
+
+    assert client.put(f"/api/companies/{ria['id']}", headers=m,
+                      json={"is_active": False}).json["is_active"] is False
+    assert len(client.get("/api/companies", headers=a).json) == 6
+    assert len(client.get(
+        "/api/companies?include_inactive=1", headers=m).json) == 7
+
+    day = client.post("/api/transfer-days/today", headers=a).json
+    assert "Ria" not in [e["company"]["name"] for e in day["entries"]]
+
+
+def test_user_rules(client):
+    m = login(client, "manager")
+    base = {"name": "Rose", "username": "rose",
+            "password": "5678", "role": "cashier"}
+
+    assert client.post("/api/users", headers=m,
+                       json={**base, "role": "boss"}).status_code == 400
+    assert client.post("/api/users", headers=m,
+                       json={**base, "password": "12"}).status_code == 400
+    assert client.post("/api/users", headers=m,
+                       json={**base, "password": "x" * 129}).status_code == 400
+    assert client.post("/api/users", headers=m,
+                       json={**base, "username": "r!"}).status_code == 400
+
+    rose = client.post("/api/users", headers=m, json=base).json
+    assert client.get(
+        f"/api/users/{rose['id']}", headers=m).json["username"] == "rose"
+    assert len(client.get("/api/users?role=cashier", headers=m).json) == 2
+
+    client.put(f"/api/users/{rose['id']}",
+               headers=m, json={"is_active": False})
+    assert len(client.get("/api/users?active=1", headers=m).json) == 3
+
+    me = client.get("/api/auth/me", headers=m).json["id"]
+    assert client.put(f"/api/users/{me}", headers=m,
+                      json={"is_active": False}).status_code == 400
+
+
+def test_note_rules(client):
+    m = login(client, "manager")
+    c = login(client, "cashier")
+    me = client.get("/api/auth/me", headers=m).json["id"]
+    cashier_id = client.get("/api/auth/me", headers=c).json["id"]
+
+    assert client.post("/api/shift-notes", headers=m,
+                       json={"recipient_id": me, "text": "hi"}).status_code == 400
+
+    note = client.post("/api/shift-notes", headers=m,
+                       json={"recipient_id": cashier_id, "text": "Count again"}).json
+    assert note["department"] == "sales_register"
+
+    client.put(f"/api/users/{cashier_id}",
+               headers=m, json={"is_active": False})
+    assert client.post("/api/shift-notes", headers=m,
+                       json={"recipient_id": cashier_id, "text": "hi"}).status_code == 400

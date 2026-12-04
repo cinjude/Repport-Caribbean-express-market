@@ -1,11 +1,4 @@
-"""
-models/transfer_day_event.py — the history of every money transfer day.
 
-Same rules as ReportEvent:
-    1. Rows are only ADDED. Never changed, never deleted.
-    2. The numbers are COPIED here (snapshot), so the history shows
-       what the day said at that moment, even after later changes.
-"""
 
 import enum
 from decimal import Decimal

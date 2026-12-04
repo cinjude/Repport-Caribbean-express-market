@@ -32,7 +32,7 @@ class Config:
 
             raise RuntimeError(
                 "JWT_SECRET_KEY is missing. Set it in the server's environment.")
-        JWT_SECRET_KEY = "dev-only-secret"
+        JWT_SECRET_KEY = "dev-only-secret-key-change-me-never-use-in-production"
 
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(
         hours=int(os.environ.get("JWT_HOURS", 12)))
@@ -45,4 +45,4 @@ class Config:
 class TestConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite://"
-    JWT_SECRET_KEY = "test-secret"
+    JWT_SECRET_KEY = "test-secret-key-for-pytest-only-not-for-production"
