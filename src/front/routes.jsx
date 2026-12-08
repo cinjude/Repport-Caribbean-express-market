@@ -1,37 +1,74 @@
-// Import necessary components and functions from react-router-dom.
 
-import {
-    createBrowserRouter,
-    createRoutesFromElements,
-    Route,
-} from "react-router-dom";
-import { Layout } from "./pages/Layout";
-import { Home } from "./pages/Home";
-import { Single } from "./pages/Single";
-import { Demo } from "./pages/Demo";
-import Login from "./pages/Login";
-import { Register } from "./pages/Register";
-import Private from "./pages/Private";
+import { Navigate, createBrowserRouter } from "react-router-dom";
 
+import AppLayout from "./components/layout/AppLayout";
+import RequireAuth from "./components/layout/RequireAuth";
+import { ROLES } from "./utils/roles";
+
+import LoginPage from "./pages/LoginPage";
+import HomeRedirect from "./pages/HomeRedirect";
+import NotFoundPage from "./pages/NotFoundPage";
+
+import MyReportTodayPage from "./pages/register/MyReportTodayPage";
+import RegisterReportsPage from "./pages/register/RegisterReportsPage";
+import RegisterReportDetailPage from "./pages/register/RegisterReportDetailPage";
+
+import TransferDayLayout from "./pages/transfer/TransferDayLayout";
+import DailyClosePage from "./pages/transfer/DailyClosePage";
+import CashCountPage from "./pages/transfer/CashCountPage";
+import RefundsPage from "./pages/transfer/RefundsPage";
+import EndOfDayReportPage from "./pages/transfer/EndOfDayReportPage";
+import TransferDaysPage from "./pages/transfer/TransferDaysPage";
+
+import OverviewPage from "./pages/manager/OverviewPage";
+import UsersPage from "./pages/manager/UsersPage";
+import ShiftNotesPage from "./pages/notes/ShiftNotesPage";
+
+const { MANAGER, AGENT, CASHIER } = ROLES;
+
+const only = (roles, page) => <RequireAuth roles={roles}>{page}</RequireAuth>;
 
 export const router = createBrowserRouter(
-    createRoutesFromElements(
-    // CreateRoutesFromElements function allows you to build route elements declaratively.
-    // Create your routes here, if you want to keep the Navbar and Footer in all views, add your new routes inside the containing Route.
-    // Root, on the contrary, create a sister Route, if you have doubts, try it!
-    // Note: keep in mind that errorElement will be the default page when you don't get a route, customize that page to make your project more attractive.
-    // Note: The child paths of the Layout element replace the Outlet component with the elements contained in the "element" attribute of these child paths.
+  [
+    { path: "/login", element: <LoginPage /> },
+    {
+      path: "/",
+      element: (
+        <RequireAuth>
+          <AppLayout />
+        </RequireAuth>
+      ),
+      children: [
+        { index: true, element: <HomeRedirect /> },
 
-      // Root Route: All navigation will start from here.
-      <Route path="/" element={<Layout />} errorElement={<h1>Not found!</h1>} >
+        // Manager
+        { path: "overview", element: only([MANAGER], <OverviewPage />) },
+        { path: "users", element: only([MANAGER], <UsersPage />) },
 
-        {/* Nested Routes: Defines sub-routes within the BaseHome component. */}
-        <Route path= "/" element={<Home />} />
-        <Route path="/single/:theId" element={ <Single />} />  {/* Dynamic route for single items */}
-        <Route path="/demo" element={<Demo />} />
-         <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-            <Route path="/private" element={<Private />} />
-      </Route>
-    )
+        // Sales register
+        { path: "register/today", element: only([CASHIER], <MyReportTodayPage />) },
+        { path: "register/reports", element: only([CASHIER, MANAGER], <RegisterReportsPage />) },
+        { path: "register/reports/:reportId", element: only([CASHIER, MANAGER], <RegisterReportDetailPage />) },
+
+        // Money transfer. ":dayId" can be a number or the word "today".
+        { path: "transfer/days", element: only([MANAGER], <TransferDaysPage />) },
+        {
+          path: "transfer/:dayId",
+          element: only([AGENT, MANAGER], <TransferDayLayout />),
+          children: [
+            { index: true, element: <Navigate to="close" replace /> },
+            { path: "close", element: <DailyClosePage /> },
+            { path: "count", element: <CashCountPage /> },
+            { path: "refunds", element: <RefundsPage /> },
+            { path: "report", element: <EndOfDayReportPage /> },
+          ],
+        },
+
+        // Everyone
+        { path: "notes", element: <ShiftNotesPage /> },
+        { path: "*", element: <NotFoundPage /> },
+      ],
+    },
+  ],
+  { basename: import.meta.env.VITE_BASENAME || "/" }
 );

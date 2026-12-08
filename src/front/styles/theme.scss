@@ -1,0 +1,97 @@
+// theme.scss — the Caribbean Express look, done the BOOTSTRAP way.
+//
+// 1. We change Bootstrap's Sass VARIABLES (colors, font, corners).
+// 2. Bootstrap is built with them → btn-primary, text-primary,
+//    bg-primary-subtle... are all our teal automatically.
+// 3. A few lines at the end for what Bootstrap doesn't have
+//    (the fixed sidebar width, printing).
+//
+// Everything else in the app is plain Bootstrap classes.
+
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+// ---------- 1. our colors ----------
+$primary: #0f6e68; // teal: buttons, links, active menu
+$dark: #0b3a35; // dark green: the sidebar
+$success: #1f7a4d;
+$danger: #c0261e;
+$warning: #f3b941; // yellow: the logo, badges
+$info: #1d5fa8;
+$refund: #b4500f; // orange: everything about refunds
+
+// "refund" becomes a real Bootstrap color:
+// btn-refund, btn-outline-refund, text-refund, bg-refund, text-bg-refund...
+$theme-colors: (
+  "primary": $primary,
+  "secondary": #6b7a77,
+  "success": $success,
+  "info": $info,
+  "warning": $warning,
+  "danger": $danger,
+  "light": #f8f9fa,
+  "dark": $dark,
+  "refund": $refund,
+);
+
+// ---------- font, background, corners ----------
+$font-family-sans-serif:
+  "Manrope",
+  system-ui,
+  -apple-system,
+  "Segoe UI",
+  Roboto,
+  sans-serif;
+$headings-font-weight: 800;
+$body-bg: #f3f5f4;
+$body-color: #10201d;
+$border-color: #e3e9e7;
+$border-radius: 0.6rem;
+$border-radius-lg: 1rem;
+$card-border-color: #e3e9e7;
+$card-border-radius: 1rem;
+$btn-font-weight: 600;
+$offcanvas-horizontal-width: 280px; // the phone menu
+
+// ---------- 2. Bootstrap itself ----------
+@import "bootstrap/scss/bootstrap";
+
+// ---------- 3. what Bootstrap doesn't have ----------
+
+// The sidebar: a fixed 250px column on big screens.
+// (On phones and tablets it is a Bootstrap "offcanvas" menu, see Sidebar.jsx.)
+// "!important" because Bootstrap's offcanvas-lg forces width/height with !important.
+@include media-breakpoint-up(lg) {
+  .app-sidebar {
+    width: 250px !important;
+    height: 100vh !important;
+    flex: 0 0 250px !important;
+    position: sticky !important;
+    top: 0;
+  }
+}
+
+// Active link in the dark menu: a light highlight instead of teal.
+.app-sidebar .nav-pills {
+  --bs-nav-pills-link-active-bg: rgba(255, 255, 255, 0.12);
+  --bs-nav-link-color: rgba(255, 255, 255, 0.85);
+  --bs-nav-link-hover-color: #fff;
+}
+
+// Printing: only the element with "print-area" is printed.
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}

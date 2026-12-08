@@ -1,24 +1,33 @@
-// Import necessary hooks and functions from React.
-import { useContext, useReducer, createContext } from "react";
-import storeReducer, { initialStore } from "../store"  // Import the reducer and the initial state.
+// useGlobalReducer.jsx — shares the store with every component.
+//
+//   const { store, dispatch } = useGlobalReducer();
+//   store.user.name
+//   dispatch({ type: "logout" })
+import { createContext, useContext, useEffect, useReducer } from "react";
+import storeReducer, { initialStore } from "../store";
+import { setAuthToken, setUnauthorizedHandler } from "../services/api";
+import { clearSession, saveSession } from "../utils/storage";
 
-// Create a context to hold the global state of the application
-// We will call this global state the "store" to avoid confusion while using local states
-const StoreContext = createContext()
+const StoreContext = createContext(null);
 
-// Define a provider component that encapsulates the store and warps it in a context provider to 
-// broadcast the information throught all the app pages and components.
 export function StoreProvider({ children }) {
-    // Initialize reducer with the initial state.
-    const [store, dispatch] = useReducer(storeReducer, initialStore())
-    // Provide the store and dispatch method to all child components.
-    return <StoreContext.Provider value={{ store, dispatch }}>
-        {children}
-    </StoreContext.Provider>
+  const [store, dispatch] = useReducer(storeReducer, null, initialStore);
+
+  // Give the token to the API helper right away (not in an effect), so the
+  // very first request after login already carries it.
+  setAuthToken(store.token);
+  // If the server answers 401 (token expired, account disabled) → sign out.
+  setUnauthorizedHandler(() => dispatch({ type: "logout" }));
+
+  // Remember the session in the browser, or forget it on logout.
+  useEffect(() => {
+    if (store.token) saveSession(store.token, store.user);
+    else clearSession();
+  }, [store.token, store.user]);
+
+  return <StoreContext.Provider value={{ store, dispatch }}>{children}</StoreContext.Provider>;
 }
 
-// Custom hook to access the global state and dispatch function.
 export default function useGlobalReducer() {
-    const { dispatch, store } = useContext(StoreContext)
-    return { dispatch, store };
+  return useContext(StoreContext);
 }

@@ -42,6 +42,12 @@ def describe(refund):
     return f"{refund.company.name} ${money(refund.amount)} - {refund.reason}"
 
 
+@refunds_bp.get("/refund-reasons")
+@role_required(Role.TRANSFER_AGENT, Role.MANAGER)
+def list_refund_reason():
+    return jsonify(list(REFUND_REASONS)), 200
+
+
 @refunds_bp.get("/transfer-days/<int:day_id>/refunds")
 @role_required(Role.TRANSFER_AGENT, Role.MANAGER)
 def list_refunds(day_id):
