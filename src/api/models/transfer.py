@@ -1,5 +1,5 @@
 from decimal import Decimal
-from sqlalchemy import Numeric, UniqueConstraint, CheckConstraint
+from sqlalchemy import Numeric, UniqueConstraint, CheckConstraint, false
 from extensions import db
 from models.base import money, utcnow, enum_column, BILL_DENOMINATIONS, DayStatus
 
@@ -11,6 +11,8 @@ class TransferCompany(db.Model):
     name = db.Column(db.String(50), unique=True, nullable=False)
     accepts_card = db.Column(db.Boolean, nullable=False,
                              default=False)  # Vigo = True
+    card_in_total = db.Column(
+        db.Boolean, nullable=False, default=false, server_default=false())
     is_active = db.Column(db.Boolean, nullable=False,
                           default=True)
     sort_order = db.Column(db.Integer, nullable=False, default=0)
@@ -22,6 +24,7 @@ class TransferCompany(db.Model):
             "accepts_card": self.accepts_card,
             "is_active": self.is_active,
             "sort_order": self.sort_order,
+            "card_in_total": self.card_in_total
         }
 
     def __repr__(self):
@@ -104,8 +107,12 @@ class TransferDay(db.Model):
         return sum((r.amount for r in self.active_refunds), Decimal("0.00"))
 
     @property
+    def card_subtracted(self):
+        return sum((e.card_subtracted for e in self.entries), Decimal("0.00"))
+
+    @property
     def expected_cash(self):
-        return self.gross_cash - self.refunds_total
+        return self.gross_cash - self.card_subtracted - self.refunds_total
 
     @property
     def bills_total(self):
@@ -156,6 +163,7 @@ class TransferDay(db.Model):
                 "gross_cash": money(self.gross_cash),
                 "card_total": money(self.card_total),
                 "refunds_total": money(self.refunds_total),
+                "card_subtracted": money(self.card_subtracted),
                 "expected_cash": money(self.expected_cash),
                 "bills_total": money(self.bills_total),
                 "advances_total": money(self.advances_total),
@@ -201,9 +209,15 @@ class TransferEntry(db.Model):
         return self.day.refunds_for_company(self.company_id) if self.day else Decimal("0.00")
 
     @property
+    def card_subtracted(self):
+        if self.company and self.company.card_in_total:
+            return Decimal(self.card_amount or 0)
+        return Decimal("0.00")
+
+    @property
     def net_cash(self):
         """Example Ria: 15716.50 - 5531.43 = 10185.07"""
-        return Decimal(self.cash_amount or 0) - self.refunds_total
+        return Decimal(self.cash_amount or 0) - self.card_subtracted - self.refunds_total
 
     def serialize(self):
         return {
@@ -213,6 +227,7 @@ class TransferEntry(db.Model):
             "card_amount": money(self.card_amount),
             "refunds_total": money(self.refunds_total),
             "net_cash": money(self.net_cash),
+            "card_subtracted": money(self.card_subtracted),
         }
 
 
@@ -339,19 +354,19 @@ class Advance(db.Model):
 
 
 DEFAULT_COMPANIES = (
-    ("Girosol", False),
-    ("Vigo", True),
-    ("Ria", False),
-    ("Unidos", False),
-    ("Black 011", False),
-    ("Haiti", False),
-    ("CAM NEW", False),
+    ("Girosol", False, False),
+    ("Vigo", True, False),
+    ("Ria", True, True),
+    ("Unidos", False, False),
+    ("Black 011", False, False),
+    ("Haiti", False, False),
+    ("CAM NEW", False, False),
 )
 
 
 def seed_companies():
-    for order, (name, accepts_card) in enumerate(DEFAULT_COMPANIES):
+    for order, (name, accepts_card, card_in_total) in enumerate(DEFAULT_COMPANIES):
         if not TransferCompany.query.filter_by(name=name).first():
             db.session.add(TransferCompany(
-                name=name, accepts_card=accepts_card, sort_order=order))
+                name=name, accepts_card=accepts_card, card_in_total=card_in_total, sort_order=order))
     db.session.commit()

@@ -20,8 +20,13 @@ export default function CompanyCard({ entry, refundCount, disabled, onEdit, onRe
         </div>
       </div>
 
-      <Row label="Received" value={formatMoney(entry.cash_amount)} />
-      {entry.company.accepts_card && <Row label="Card · not in drawer" value={formatMoney(entry.card_amount)} />}
+      <Row label={entry.company.card_in_total ? "Total (from the report)" : "Received"} value={formatMoney(entry.cash_amount)} />
+
+      {entry.company.card_in_total ? (
+        <Row label="Card sales · subtracted" value={<span className="text-refund">{card ? `-${formatMoney(entry.card_amount)}` : "$0.00"}</span>} />
+      ) : (
+        entry.company.accepts_card && <Row label="Card · not in drawer" value={formatMoney(entry.card_amount)} />
+      )}
       <Row
         label={refundCount ? `Refunds (${refundCount})` : "Refunds"}
         value={<span className="text-refund">{refunds ? `-${formatMoney(entry.refunds_total)}` : "$0.00"}</span>}

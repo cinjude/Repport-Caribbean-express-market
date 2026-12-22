@@ -49,7 +49,11 @@ export default function DailyClosePage() {
       {/* 2 cards per row on a phone (col-6), 4 on a big screen (col-xl-3) */}
       <div className="row g-3 mb-4">
         <div className="col-6 col-xl-3">
-          <StatCard label="Cash received" value={formatMoney(t.gross_cash)} hint="All companies, before refunds" />
+          <StatCard
+            label="Cash received"
+            value={formatMoney(t.gross_cash)}
+            hint={toCents(t.card_subtracted) > 0 ? `Report totals · ${formatMoney(t.card_subtracted)} card subtracted` : "All companies, before refunds"}
+          />
         </div>
         <div className="col-6 col-xl-3">
           <StatCard label="Refunds paid out" value={`-${formatMoney(t.refunds_total)}`} hint={`${activeRefunds.length} refunds today`} variant="refund" />

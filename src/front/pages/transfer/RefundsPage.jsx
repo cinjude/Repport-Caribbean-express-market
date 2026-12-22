@@ -41,7 +41,7 @@ export default function RefundsPage() {
     });
   }, [day.refunds, search, companyId, showVoided]);
 
-  const canEdit = isManager && isOpen; // backend: edit only while the day is open
+  const canEdit = isOpen;
   const canVoid = isManager && day.status !== "reviewed"; // backend: void until reviewed
 
   return (
@@ -101,7 +101,7 @@ export default function RefundsPage() {
                 <th className="d-none d-sm-table-cell">Reason</th>
                 <th className="d-none d-lg-table-cell">Recorded by</th>
                 <th className="text-end">Amount</th>
-                {isManager && <th className="text-end">Actions</th>}
+                {<th className="text-end">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -124,16 +124,16 @@ export default function RefundsPage() {
                     <span className={r.is_voided ? "text-decoration-line-through" : ""}>-{formatMoney(r.amount)}</span>
                     {r.is_voided && <div className="small text-secondary fw-normal">Voided: {r.void_reason}</div>}
                   </td>
-                  {isManager && (
-                    <td className="text-end text-nowrap">
-                      {!r.is_voided && (
-                        <>
-                          {canEdit && <button type="button" className="btn btn-sm btn-light border me-2" onClick={() => setEditing(r)}>Edit</button>}
-                          {canVoid && <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setVoiding(r)}>Void</button>}
-                        </>
-                      )}
-                    </td>
-                  )}
+
+                  <td className="text-end text-nowrap">
+                    {!r.is_voided && (
+                      <>
+                        {canEdit && <button type="button" className="btn btn-sm btn-light border me-2" onClick={() => setEditing(r)}>Edit</button>}
+                        {canVoid && <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setVoiding(r)}>Void</button>}
+                      </>
+                    )}
+                  </td>
+
                 </tr>
               ))}
             </tbody>

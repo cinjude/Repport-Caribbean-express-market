@@ -61,6 +61,12 @@ def update_company(company_id):
         company.name = name
     if "accepts_card" in data:
         company.accepts_card = parse_bool(data["accepts_card"], "accepts_card")
+
+    if "card_in_total" in data:
+        company.card_in_total = parse_bool(
+            data["card_in_total"], "card_in_total")
+    if company.card_in_total:
+        company.accepts_card = True
     if "is_active" in data:
         company.is_active = parse_bool(
             data["is_active"], "is_active")  # hide, never delete

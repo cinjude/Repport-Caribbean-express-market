@@ -87,11 +87,12 @@ def create_refund(day_id):
 
 
 @refunds_bp.put("/refunds/<int:refund_id>")
-@role_required(Role.MANAGER)
+@role_required(Role.TRANSFER_AGENT, Role.MANAGER)
 def update_refund(refund_id):
-    manager = current_user()
+    user = current_user()
     refund = get_or_404(Refund, refund_id, "Refund")
-    require_open(refund.day)
+    day = load_day(user, refund.day_id)
+    require_open(day)
     if refund.is_voided:
         raise ApiError("A voided refund can't be edited.", 409)
     data = get_json()
@@ -115,7 +116,7 @@ def update_refund(refund_id):
     if refund.reason != old_reason:
         changes.append(f"reason {old_reason} -> {refund.reason}")
     if changes:
-        TransferDayEvent.record(refund.day, manager, DayAction.REFUND_EDITED,
+        TransferDayEvent.record(refund.day, user, DayAction.REFUND_EDITED,
                                 note=f"{refund.company.name}: " + ", ".join(changes))
 
     db.session.commit()

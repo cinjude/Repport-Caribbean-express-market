@@ -26,6 +26,7 @@ export default function EndOfDayReportPage() {
   };
 
   return (
+    
     <>
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 d-print-none">
         <Link to={`${basePath}/count`} className="link-primary fw-semibold text-decoration-none">← Back to cash count</Link>
@@ -60,16 +61,26 @@ export default function EndOfDayReportPage() {
         <div className="table-responsive">
           <table className="table align-middle">
             <thead className="table-light">
-              <tr><th>Company</th><th className="text-end">Cash received</th><th className="text-end">Refunds</th><th className="text-end">Net cash</th><th className="text-end">Card</th></tr>
+              <tr>
+                <th>Company</th>
+                <th className="text-end">Total received</th>
+                <th className="text-end">Card in total</th>
+                <th className="text-end">Refunds</th>
+                <th className="text-end">Net cash</th>
+                <th className="text-end">Card (not in drawer)</th>
+              </tr>
             </thead>
             <tbody>
               {day.entries.map((e) => (
                 <tr key={e.id}>
                   <td>{e.company.name}</td>
                   <td className="text-end">{formatMoney(e.cash_amount)}</td>
+
+                  <td className="text-end text-refund">{toCents(e.card_subtracted) ? `-${formatMoney(e.card_subtracted)}` : "—"}</td>
                   <td className="text-end text-refund">{toCents(e.refunds_total) ? `-${formatMoney(e.refunds_total)}` : "—"}</td>
                   <td className="text-end fw-semibold">{formatMoney(e.net_cash)}</td>
-                  <td className="text-end">{toCents(e.card_amount) ? formatMoney(e.card_amount) : "—"}</td>
+
+                  <td className="text-end">{!e.company.card_in_total && toCents(e.card_amount) ? formatMoney(e.card_amount) : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -77,13 +88,21 @@ export default function EndOfDayReportPage() {
               <tr className="table-light fw-bold">
                 <td>Grand total</td>
                 <td className="text-end">{formatMoney(t.gross_cash)}</td>
+                <td className="text-end text-refund">-{formatMoney(t.card_subtracted)}</td>
                 <td className="text-end text-refund">-{formatMoney(t.refunds_total)}</td>
                 <td className="text-end text-primary">{formatMoney(t.expected_cash)}</td>
-                <td className="text-end">{formatMoney(t.card_total)}</td>
+                <td className="text-end">{formatCents(toCents(t.card_total) - toCents(t.card_subtracted))}</td>
               </tr>
             </tfoot>
           </table>
         </div>
+
+        {toCents(t.card_subtracted) > 0 && (
+          <p className="small text-secondary">
+            Card in total: some companies (Ria) report one grand total that includes their card sales.
+            Card money is not in the drawer, so it is subtracted from the net cash.
+          </p>
+        )}
 
         <div className="row g-4 mt-1">
           <div className="col-md-6">

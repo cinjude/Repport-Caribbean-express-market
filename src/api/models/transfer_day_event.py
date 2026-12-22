@@ -21,6 +21,8 @@ class TransferDayEvent(db.Model):
 
     gross_cash = db.Column(Numeric(10, 2), nullable=False)
     card_total = db.Column(Numeric(10, 2), nullable=False)
+    card_subtracted = db.Column(
+        Numeric(10, 2), nullable=False, server_default="0")
     refunds_total = db.Column(Numeric(10, 2), nullable=False)
     counted_cash = db.Column(Numeric(10, 2), nullable=False)
 
@@ -42,6 +44,7 @@ class TransferDayEvent(db.Model):
             note=note[:255] if note else None,
             gross_cash=day.gross_cash,
             card_total=day.card_total,
+            card_subtracted=day.card_subtracted,
             refunds_total=day.refunds_total,
             counted_cash=day.counted_cash,
         )
@@ -50,7 +53,7 @@ class TransferDayEvent(db.Model):
 
     @property
     def expected_cash(self):
-        return Decimal(self.gross_cash) - Decimal(self.refunds_total)
+        return Decimal(self.gross_cash) - Decimal(self.card_subtracted) - Decimal(self.refunds_total)
 
     @property
     def difference(self):
@@ -66,6 +69,7 @@ class TransferDayEvent(db.Model):
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "gross_cash": money(self.gross_cash),
             "card_total": money(self.card_total),
+            "card_subtracted": money(self.card_subtracted),
             "refunds_total": money(self.refunds_total),
             "expected_cash": money(self.expected_cash),
             "counted_cash": money(self.counted_cash),

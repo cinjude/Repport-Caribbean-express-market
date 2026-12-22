@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Avatar from "../ui/Avatar";
 import { formatMoney } from "../../utils/money";
 
-export default function TodaysRefundsCard({ day, refundsLink }) {
+export default function TodaysRefundsCard({ day, refundsLink, onEdit }) {
   const active = day.refunds.filter((r) => !r.is_voided);
   const latest = [...active].reverse().slice(0, 3);
 
@@ -16,7 +16,10 @@ export default function TodaysRefundsCard({ day, refundsLink }) {
       {latest.length === 0 && <p className="small text-secondary mb-0">No refunds today.</p>}
       <ul className="list-group list-group-flush">
         {latest.map((r) => (
-          <li key={r.id} className="list-group-item px-0 d-flex align-items-center gap-3">
+          <li key={r.id} className={`list-group-item px-0 d-flex align-items-center gap-3 ${onEdit ? "list-group-item-action" : ""}`}
+            role={onEdit ? "button" : undefined}
+            onClick={onEdit ? () => onEdit(r) : undefined}
+          >
             <Avatar size={32} color="refund"><i className="bi bi-arrow-counterclockwise" /></Avatar>
             <div className="flex-grow-1">
               <div className="fw-semibold">{r.company?.name}</div>
