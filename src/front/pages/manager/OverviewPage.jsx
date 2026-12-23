@@ -1,5 +1,4 @@
-// OverviewPage.jsx — the manager's home: today in both departments,
-// what waits for review, and shift notes.
+
 import { Link } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import useGlobalReducer from "../../hooks/useGlobalReducer";
@@ -22,7 +21,7 @@ function greeting() {
   return "Good evening";
 }
 
-// Where the "Review" button goes, for each department.
+
 const reviewLink = (item) =>
   item.department === "sales_register" ? `/register/reports/${item.id}` : `/transfer/${item.id}/report`;
 
@@ -46,7 +45,7 @@ export default function OverviewPage() {
       />
 
       <div className="row g-4 mb-4">
-        {/* Sales register: every cashier's report for today */}
+
         <div className="col-lg-6">
           <div className="card h-100 p-3 p-md-4">
             <div className="text-uppercase small fw-bold text-primary">Sales register</div>
@@ -70,7 +69,7 @@ export default function OverviewPage() {
           </div>
         </div>
 
-        {/* Money transfer: today's close */}
+
         <div className="col-lg-6">
           <div className="card h-100 p-3 p-md-4">
             <div className="d-flex justify-content-between align-items-start">
@@ -96,7 +95,7 @@ export default function OverviewPage() {
         </div>
       </div>
 
-      {/* Waiting for review. On a phone, less important columns are hidden. */}
+
       <div className="card overflow-hidden mb-4">
         <div className="card-header bg-white d-flex justify-content-between align-items-center py-3">
           <div className="fw-bold">Reports waiting for your review</div>

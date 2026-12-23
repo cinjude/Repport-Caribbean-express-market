@@ -1,8 +1,4 @@
-// HistoryPanel.jsx — a card that loads and shows a history.
-//
-//   <HistoryPanel load={() => getReportHistory(id)} version={historyVersion} />
-//
-// "version": change it (+1) after an action, and the history reloads.
+
 import useApi from "../../hooks/useApi";
 import ErrorAlert from "../ui/ErrorAlert";
 import Loading from "../ui/Loading";

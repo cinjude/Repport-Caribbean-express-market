@@ -1,15 +1,13 @@
-// PrintableRegisterReport.jsx — the paper version of the register report.
-// It shows what is SAVED on the server (not what is being typed).
-// The "print-area" class makes it the only thing on the page when printing.
+
 import { BILLS } from "../../utils/constants";
 import { formatSlashDay } from "../../utils/dates";
 import { formatMoney, formatCents } from "../../utils/money";
 
-export default function PrintableRegisterReport({ report }) {
+export default function PrintableRegisterReport({ report, printing = false }) {
   return (
-    <div className="border rounded-3 p-3 small print-area">
+    <div className={printing ? "fs-6" : "border rounded-3 p-3 small "}>
       <div className="text-center">
-        <div className="fw-bold">CARIBBEAN EXPRESS MARKET</div>
+        <div className={`fw-bold ${printing ? "fs-4" : ""}`}>CARIBBEAN EXPRESS MARKET</div>
         <div>RAPPORT DE CAISSE</div>
       </div>
       <div className="d-flex justify-content-between mt-3">

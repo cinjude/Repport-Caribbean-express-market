@@ -1,6 +1,3 @@
-// text.js — small text helpers.
-
-// "Rose Pierre" → "RP"   "Vigo" → "VI"   "CAM NEW" → "CN"
 export function initials(name = "") {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return "?";

@@ -1,5 +1,4 @@
-// ResultCard.jsx — the "Result" box on the right of the register report:
-// totals and the big balanced / short / over box.
+
 import DifferenceBox from "../ui/DifferenceBox";
 import { formatCents } from "../../utils/money";
 

@@ -1,5 +1,4 @@
-// ThreadView.jsx — one full conversation on the Shift notes screen.
-// Opening it marks it as read. The two people in it can reply.
+
 import { useEffect } from "react";
 import useApi from "../../hooks/useApi";
 import useGlobalReducer from "../../hooks/useGlobalReducer";

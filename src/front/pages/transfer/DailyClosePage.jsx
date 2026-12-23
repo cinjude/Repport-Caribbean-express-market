@@ -1,5 +1,4 @@
-// DailyClosePage.jsx — the money transfer dashboard for one day:
-// totals, one card per company, reconciliation, notes, latest refunds.
+
 import { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import CompanyCard from "../../components/transfer/CompanyCard";
@@ -18,8 +17,8 @@ import { formatCents, formatMoney, toCents } from "../../utils/money";
 
 export default function DailyClosePage() {
   const { day, reload, isOpen, isManager, basePath } = useOutletContext();
-  const [editing, setEditing] = useState(null); // the entry in the "Add entry" popup
-  const [refundModal, setRefundModal] = useState(null); // { companyId } when open
+  const [editing, setEditing] = useState(null);
+  const [refundModal, setRefundModal] = useState(null);
   const [confirmClose, setConfirmClose] = useState(false);
 
   const t = day.totals;

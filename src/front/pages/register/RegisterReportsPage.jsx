@@ -1,6 +1,4 @@
-// RegisterReportsPage.jsx — the list of register reports.
-//   - Cashier: "My past reports" (the API only sends her own).
-//   - Manager: every cashier, with filters.
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useApi from "../../hooks/useApi";
@@ -30,7 +28,7 @@ export default function RegisterReportsPage() {
 
   const setFilter = (field) => (e) => {
     setFilters({ ...filters, [field]: e.target.value });
-    setPage(1); // new filter → back to the first page
+    setPage(1);
   };
 
   return (

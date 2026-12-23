@@ -1,11 +1,4 @@
-// api.js — the ONE place that talks to Flask.
-//
-// Every request:
-//   - goes to VITE_BACKEND_URL
-//   - sends JSON
-//   - carries the login token ("Authorization: Bearer ...")
-//   - turns an error answer into an ApiError with .message, .status, .field
-//     (field = the input the error is about, e.g. "card_total")
+
 const BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/+$/, "");
 
 let authToken = null;
@@ -46,12 +39,11 @@ export async function request(method, path, body) {
     );
   }
 
-  if (response.status === 204) return null; // "No Content" (e.g. after a delete)
-
+  if (response.status === 204) return null;
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    // 401 with a token = the session is over (expired or account disabled).
+  
     if (response.status === 401 && authToken) onUnauthorized();
     throw new ApiError(
       data?.msg || `Something went wrong (${response.status}).`,
@@ -62,7 +54,7 @@ export async function request(method, path, body) {
   return data;
 }
 
-// "?page=2&status=draft" from { page: 2, status: "draft" }. Empty values are skipped.
+
 export function toQuery(params = {}) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {

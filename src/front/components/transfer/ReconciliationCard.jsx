@@ -1,4 +1,4 @@
-// ReconciliationCard.jsx — "Drawer reconciliation": expected vs counted.
+
 import { Link } from "react-router-dom";
 import DifferenceBadge from "../ui/DifferenceBadge";
 import { formatCents, formatMoney, toCents } from "../../utils/money";

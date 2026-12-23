@@ -1,6 +1,4 @@
-// AdvancesCard.jsx — cash taken out by staff (Jude $57, Theo $10).
-// An advance counts as money in the drawer (the paper sheet does the same).
-import { useState } from "react";
+
 import Avatar from "../ui/Avatar";
 import MoneyInput from "../ui/MoneyInput";
 import { addAdvance, deleteAdvance } from "../../services/transferApi";

@@ -1,5 +1,4 @@
-// MyReportTodayPage.jsx — the cashier's report for TODAY.
-// Opening the page calls POST /today: it finds today's report, or creates it.
+
 import { useState } from "react";
 import useApi from "../../hooks/useApi";
 import RegisterReportView from "../../components/register/RegisterReportView";

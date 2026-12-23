@@ -1,4 +1,4 @@
-// authApi.js — sign in and "who am I".
+
 import { api } from "./api";
 
 export const login = (username, password) =>

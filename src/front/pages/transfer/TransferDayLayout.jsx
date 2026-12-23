@@ -1,13 +1,4 @@
-// TransferDayLayout.jsx — loads ONE money-transfer day and shares it with
-// its 4 screens: Daily close, Cash count, Refunds, End-of-day report.
-//
-// The day is loaded once here, then each screen gets it with:
-//   const { day, reload, isOpen, isManager, basePath } = useOutletContext();
-//
-// "/transfer/today/close" is a shortcut:
-//   - agent:   POST /today → finds or OPENS today's close
-//   - manager: looks for today's close, but never creates one
-// Then the URL is replaced with the real id: "/transfer/12/close".
+
 import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import useGlobalReducer from "../../hooks/useGlobalReducer";
@@ -64,11 +55,10 @@ export default function TransferDayLayout() {
     return () => {
       cancelled = true;
     };
-    // "section" is left out on purpose: switching screens must not reload the day.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [dayId, isManager, dispatch, navigate]);
 
-  // Screens call reload() after a change (refund added, day closed...).
+
   const reload = useCallback(async () => {
     if (!day) return;
     setDay(await getDay(day.id));
@@ -94,7 +84,7 @@ export default function TransferDayLayout() {
       {isManager && (
         <div className="d-flex flex-column flex-md-row align-items-md-center gap-2 mb-3 d-print-none">
           <Link to="/transfer/days" className="btn btn-sm btn-light border align-self-start">← All days</Link>
-          {/* flex-nowrap + overflow-auto: on a phone the tabs scroll sideways */}
+
           <nav className="nav nav-pills flex-nowrap overflow-auto text-nowrap">
             <NavLink className="nav-link" to={`${basePath}/close`}>Daily close</NavLink>
             <NavLink className="nav-link" to={`${basePath}/count`}>Cash count</NavLink>

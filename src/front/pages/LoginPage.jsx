@@ -1,8 +1,4 @@
-// LoginPage.jsx — "Sign in". After login, each role goes to its own home screen.
-//
-// Bootstrap grid:
-//   computer: [ dark green hero (col-lg-6) | sign-in card (col-lg-6) ]
-//   phone:    the hero is hidden ("d-none d-lg-flex"), only the card shows
+
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import useGlobalReducer from "../hooks/useGlobalReducer";
@@ -18,7 +14,7 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  // Already signed in? Go straight to the home screen.
+
   if (store.token && ROLE_HOME[store.user?.role]) return <Navigate to={ROLE_HOME[store.user.role]} replace />;
 
   async function submit(event) {
@@ -38,7 +34,7 @@ export default function LoginPage() {
   return (
     <div className="container-fluid">
       <div className="row min-vh-100">
-        {/* Left: only on computers */}
+     
         <div className="col-lg-6 bg-dark text-white d-none d-lg-flex flex-column justify-content-between p-5">
           <div className="d-flex align-items-center gap-3">
             <BrandLogo size={52} />
@@ -55,7 +51,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Right (or the whole screen on a phone) */}
+
         <div className="col-lg-6 d-flex flex-column align-items-center justify-content-center py-5">
           <div className="d-flex d-lg-none align-items-center gap-2 mb-4">
             <BrandLogo />

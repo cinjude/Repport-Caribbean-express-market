@@ -1,5 +1,4 @@
-// Pagination.jsx — "Page 2 of 5" with Previous / Next.
-// The API answers lists as { items, page, pages, total }.
+
 export default function Pagination({ page, pages, onChange }) {
   if (!pages || pages <= 1) return null;
   return (

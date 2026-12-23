@@ -1,7 +1,4 @@
-// navigation.js — the sidebar links for each role.
-//
-// "match" (optional): a pattern to decide when the link is highlighted,
-// for links whose URL changes (the transfer day id).
+
 import { ROLES } from "./roles";
 
 export function navFor(role, transferDayId) {

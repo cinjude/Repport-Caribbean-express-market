@@ -1,8 +1,4 @@
-// ShiftNotesPanel.jsx — the "Shift notes" card on the cashier's report
-// and on the agent's daily close: the latest conversation + a reply box.
-//
-// Note: only a MANAGER can start a conversation (backend rule).
-// Staff answer in the conversation the manager started.
+
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import useApi from "../../hooks/useApi";

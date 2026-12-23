@@ -1,4 +1,4 @@
-// roles.js — the 3 roles. Same values as Role in models/base.py.
+
 export const ROLES = {
   MANAGER: "manager",
   AGENT: "transfer_agent",
@@ -11,7 +11,6 @@ export const ROLE_LABELS = {
   cashier: "Sales cashier",
 };
 
-// Where each role lands after signing in.
 export const ROLE_HOME = {
   manager: "/overview",
   transfer_agent: "/transfer/today/close",

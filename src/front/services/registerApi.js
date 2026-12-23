@@ -1,4 +1,4 @@
-// registerApi.js — the cashier's register report (Rapport de caisse).
+
 import { api, toQuery } from "./api";
 
 const BASE = "/api/register-reports";

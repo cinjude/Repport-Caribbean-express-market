@@ -1,5 +1,4 @@
-// ReasonModal.jsx — ask for a reason before reopening or voiding.
-// The reason is saved in the history, so it is required.
+
 import { useEffect, useState } from "react";
 import Modal from "./Modal";
 

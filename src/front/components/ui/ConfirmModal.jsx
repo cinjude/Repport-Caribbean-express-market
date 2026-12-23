@@ -1,5 +1,4 @@
-// ConfirmModal.jsx — "Are you sure?" before an important action.
-// onConfirm can be async: the button shows "Working…" and errors appear inside.
+
 import { useEffect, useState } from "react";
 import Modal from "./Modal";
 

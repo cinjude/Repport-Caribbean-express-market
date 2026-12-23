@@ -1,4 +1,4 @@
-// BrandLogo.jsx — the yellow "CE" square.
+
 export default function BrandLogo({ size = 40, dark = false }) {
   return (
     <span

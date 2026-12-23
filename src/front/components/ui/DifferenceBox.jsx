@@ -1,4 +1,4 @@
-// DifferenceBox.jsx — the big green / red / yellow box, made with Bootstrap "alert".
+
 import { formatCents, formatSigned } from "../../utils/money";
 
 export default function DifferenceBox({ cents }) {

@@ -1,4 +1,4 @@
-// DifferenceBadge.jsx — "Balanced" / "Short -$0.65" / "Over +$1.00"
+
 import Pill from "./Pill";
 import { formatCents, formatSigned } from "../../utils/money";
 

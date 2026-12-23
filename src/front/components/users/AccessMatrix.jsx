@@ -1,5 +1,4 @@
-// AccessMatrix.jsx — the "Who can open what" table (from utils/constants.js).
-// "table-responsive": on a phone the table scrolls sideways instead of breaking the page.
+
 import { ACCESS_MATRIX } from "../../utils/constants";
 
 function Cell({ value }) {

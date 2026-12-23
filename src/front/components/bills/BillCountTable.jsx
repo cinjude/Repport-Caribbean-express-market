@@ -1,12 +1,4 @@
-// BillCountTable.jsx — the bill count ($100 × 7 = $700.00 ...).
-// Used by BOTH the cashier's register report and the transfer cash count.
-//
-// quantities: { 100: "7", 50: "1", ... }  (text, exactly what the inputs hold)
-// onChange(denomination, text)   → the parent keeps the state
-// onBlurLine(denomination)       → optional: save when leaving an input
-//
-// Each line is a Bootstrap row: [ $100 Hundreds ] [ × 7 ] [ $700.00 ]
-// On a phone the bill name is hidden ("d-none d-sm-inline") to save space.
+
 import { BILLS, BILL_NAMES } from "../../utils/constants";
 import { billsCount, billsTotalCents, formatCents, toInt } from "../../utils/money";
 

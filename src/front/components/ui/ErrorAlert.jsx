@@ -1,4 +1,4 @@
-// ErrorAlert.jsx — a red box with the error message from the API.
+
 export default function ErrorAlert({ error, onRetry, className = "" }) {
   if (!error) return null;
   return (

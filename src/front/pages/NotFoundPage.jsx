@@ -1,4 +1,4 @@
-// NotFoundPage.jsx — a URL that doesn't exist.
+
 import { Link } from "react-router-dom";
 
 export default function NotFoundPage() {

@@ -1,4 +1,4 @@
-// UserHistoryModal.jsx — the history of one account (created, role changes, PIN resets).
+
 import Modal from "../ui/Modal";
 import HistoryPanel from "../history/HistoryPanel";
 import { getUserHistory } from "../../services/usersApi";

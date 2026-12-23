@@ -1,7 +1,4 @@
-// RefundModal.jsx — record a new refund, or edit one (manager).
-//
-//   new:   <RefundModal day={day} defaultCompanyId={3} ... />
-//   edit:  <RefundModal day={day} refund={refund} ... />
+
 import { useEffect, useState } from "react";
 import useApi from "../../hooks/useApi";
 import Modal from "../ui/Modal";
@@ -22,7 +19,7 @@ export default function RefundModal({ show, day, refund, defaultCompanyId, onClo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fill the form each time it opens.
+ 
   useEffect(() => {
     if (!show) return;
     setError(null);

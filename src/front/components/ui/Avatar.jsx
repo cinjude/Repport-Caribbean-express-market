@@ -1,5 +1,4 @@
-// Avatar.jsx — a round circle with initials or an icon.
-//   <Avatar>RP</Avatar>   <Avatar dark>MJ</Avatar>   <Avatar size={28} color="refund"><i className="bi bi-..." /></Avatar>
+
 export default function Avatar({ children, dark = false, color, size = 38 }) {
   const colors = dark
     ? "bg-dark text-warning"

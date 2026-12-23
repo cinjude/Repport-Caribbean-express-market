@@ -1,4 +1,4 @@
-// notesApi.js — shift notes between the manager and the staff.
+
 import { api, toQuery } from "./api";
 
 const BASE = "/api/shift-notes";

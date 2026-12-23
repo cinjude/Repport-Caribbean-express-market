@@ -1,4 +1,4 @@
-// TodaysRefundsCard.jsx — the 3 latest refunds, with a link to all of them.
+
 import { Link } from "react-router-dom";
 import Avatar from "../ui/Avatar";
 import { formatMoney } from "../../utils/money";

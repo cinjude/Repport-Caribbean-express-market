@@ -1,5 +1,4 @@
-// TopBar.jsx — only on phones and tablets ("d-lg-none" hides it on computers).
-// The ☰ button opens the menu.
+
 import useGlobalReducer from "../../hooks/useGlobalReducer";
 import BrandLogo from "../ui/BrandLogo";
 

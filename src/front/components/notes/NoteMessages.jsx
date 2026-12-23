@@ -1,5 +1,4 @@
-// NoteMessages.jsx — the messages of one conversation (first note + replies).
-// My messages are on the right, in teal; the others on the left, in grey.
+
 import Avatar from "../ui/Avatar";
 import { formatDateTime } from "../../utils/dates";
 import { ROLE_LABELS } from "../../utils/roles";

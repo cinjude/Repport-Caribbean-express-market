@@ -1,11 +1,4 @@
-// Modal.jsx — a popup window, built with React state (no Bootstrap JS).
-//
-//   <Modal show={open} title="Record refund" onClose={() => setOpen(false)} footer={...}>
-//     ...content...
-//   </Modal>
-//
-// "modal-fullscreen-sm-down": on a phone the popup takes the whole screen,
-// so the inputs are big enough to tap.
+
 import { useEffect } from "react";
 
 export default function Modal({ show, title, onClose, children, footer, size }) {

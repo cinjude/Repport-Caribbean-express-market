@@ -75,7 +75,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(HTTPException)
     def handle_http_error(error):
-        # 404, 405... as JSON instead of an HTML page.
+
         return jsonify({"msg": error.description}), error.code
 
     @app.errorhandler(Exception)

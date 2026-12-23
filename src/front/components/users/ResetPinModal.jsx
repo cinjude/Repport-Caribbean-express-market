@@ -1,5 +1,4 @@
-// ResetPinModal.jsx — the manager sets a new PIN for someone who forgot it.
-// The reset is recorded in that person's history (never the PIN itself).
+
 import { useEffect, useState } from "react";
 import Modal from "../ui/Modal";
 import { updateUser } from "../../services/usersApi";

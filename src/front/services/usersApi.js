@@ -1,4 +1,3 @@
-// usersApi.js — staff accounts (manager only).
 import { api, toQuery } from "./api";
 
 export const listUsers = (params) => api.get(`/api/users${toQuery(params)}`);

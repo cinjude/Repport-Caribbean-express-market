@@ -1,11 +1,10 @@
-// HistoryList.jsx — "who did what, when" for a report, a day or a user.
-// The same component shows all 3 histories (ReportEvent, TransferDayEvent, UserEvent).
+
 import Avatar from "../ui/Avatar";
 import DifferenceBadge from "../ui/DifferenceBadge";
 import { formatDateTime } from "../../utils/dates";
 import { formatMoney, toCents } from "../../utils/money";
 
-// Same values as ReportAction / DayAction / UserAction in models/base.py
+
 const ACTIONS = {
   opened: ["Opened", "bi-door-open"],
   edited: ["Edited", "bi-pencil"],
@@ -26,7 +25,7 @@ const ACTIONS = {
   password_reset: ["PIN reset", "bi-key"],
 };
 
-// The actions that matter most get a color, so they stand out.
+
 const IMPORTANT = ["reopened", "refund_voided", "refund_edited", "password_reset"];
 
 export default function HistoryList({ events, showNumbers = false }) {
@@ -37,7 +36,7 @@ export default function HistoryList({ events, showNumbers = false }) {
       {events.map((event) => {
         const [label, icon] = ACTIONS[event.action] ?? [event.action, "bi-dot"];
         const important = IMPORTANT.includes(event.action);
-        // Register events send cash_expected/cash_counted, day events expected_cash/counted_cash.
+
         const expected = event.cash_expected ?? event.expected_cash;
         const counted = event.cash_counted ?? event.counted_cash;
         return (

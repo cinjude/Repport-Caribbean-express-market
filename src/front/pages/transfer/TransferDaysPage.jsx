@@ -1,4 +1,4 @@
-// TransferDaysPage.jsx — (manager) every money-transfer day: the end-of-day reports.
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useApi from "../../hooks/useApi";

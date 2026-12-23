@@ -1,8 +1,4 @@
-// CashCountPage.jsx — count every bill in the transfer drawer.
-//
-// The bills, coins, change fund and note are kept in LOCAL state while typing
-// (totals update live). "Save count" sends them to the API.
-// Advances are saved right away (they have their own add/remove buttons).
+
 import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import BillCountTable from "../../components/bills/BillCountTable";
@@ -35,7 +31,7 @@ export default function CashCountPage() {
     setChangeFund(day.change_fund);
     setNote(day.note ?? "");
     setDirty(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [day.id]);
 
   const edit = (setter) => (value) => {
@@ -44,7 +40,7 @@ export default function CashCountPage() {
     setSaved(false);
   };
 
-  // ---- live totals (cents) ----
+ 
   const billsCents = billsTotalCents(quantities);
   const advancesCents = day.advances.reduce((sum, a) => sum + toCents(a.amount), 0);
   const countedCents = billsCents + toCents(coins) + advancesCents;

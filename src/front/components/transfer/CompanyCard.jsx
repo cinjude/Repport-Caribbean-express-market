@@ -1,5 +1,4 @@
-// CompanyCard.jsx — one company on the Daily Close (Girosol, Vigo, Ria...).
-// A company with no activity today is shown lighter ("opacity-75").
+
 import Avatar from "../ui/Avatar";
 import { formatMoney, toCents } from "../../utils/money";
 import { initials } from "../../utils/text";

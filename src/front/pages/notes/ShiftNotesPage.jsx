@@ -1,10 +1,4 @@
-// ShiftNotesPage.jsx — every conversation (list) and the open one.
-//   - Manager: sees all conversations and can start a new one.
-//   - Staff:   sees their own and replies.
-//
-// Computer: list on the left, conversation on the right.
-// Phone:    the list OR the conversation (with a "← Conversations" button).
-//           "d-none d-lg-block" = hidden on phones, visible on computers.
+
 import { useCallback, useState } from "react";
 import { useLocation } from "react-router-dom";
 import useApi from "../../hooks/useApi";
@@ -38,14 +32,13 @@ export default function ShiftNotesPage() {
     [page, unreadOnly]
   );
 
-  // Something changed in a conversation (read, reply): refresh list + badge.
-  // useCallback keeps the same function between renders (ThreadView depends on it).
+
   const onThreadChanged = useCallback(() => {
     reload();
     refreshUnread();
   }, [reload, refreshUnread]);
 
-  // Who is "the other person" in a conversation, from my point of view.
+
   const otherPerson = (t) => (t.author?.id === store.user.id ? t.recipient : t.author);
 
   return (
@@ -58,7 +51,7 @@ export default function ShiftNotesPage() {
       />
 
       <div className="row g-4">
-        {/* The list. On a phone: hidden while a conversation is open. */}
+
         <div className={`col-lg-5 ${selectedId ? "d-none d-lg-block" : ""}`}>
           <div className="card overflow-hidden">
             <div className="card-header bg-white d-flex justify-content-between align-items-center py-3">
@@ -99,7 +92,7 @@ export default function ShiftNotesPage() {
           </div>
         </div>
 
-        {/* The open conversation. On a phone: only when one is chosen. */}
+
         <div className={`col-lg-7 ${selectedId ? "" : "d-none d-lg-block"}`}>
           <div className="card p-3 p-md-4">
             {selectedId ? (

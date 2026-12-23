@@ -1,4 +1,4 @@
-// ReplyForm.jsx — a text box + "Send" to answer in a conversation.
+
 import { useState } from "react";
 import { replyToThread } from "../../services/notesApi";
 

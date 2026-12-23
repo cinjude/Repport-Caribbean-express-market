@@ -1,6 +1,4 @@
-// RefundsPage.jsx — every refund paid from the drawer on this day.
-//   - Agent: records refunds.
-//   - Manager: also edits and voids them (voided = kept in history, not counted).
+
 import { useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import RefundModal from "../../components/transfer/RefundModal";
@@ -138,7 +136,7 @@ export default function RefundsPage() {
               ))}
             </tbody>
             <tfoot>
-              {/* One cell across the whole table, so it fits whatever columns are hidden */}
+
               <tr>
                 <td colSpan={7}>
                   <div className="d-flex justify-content-between fw-bold">

@@ -1,4 +1,4 @@
-// StatusBadge.jsx — the colored pill for a report or day status.
+
 import Pill from "./Pill";
 
 const STATUSES = {

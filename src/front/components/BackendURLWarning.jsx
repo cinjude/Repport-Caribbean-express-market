@@ -1,4 +1,4 @@
-// Shown instead of the app when VITE_BACKEND_URL is missing from .env
+
 export default function BackendURLWarning() {
   return (
     <div className="container py-5" style={{ maxWidth: 640 }}>

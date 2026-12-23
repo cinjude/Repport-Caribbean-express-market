@@ -1,4 +1,4 @@
-// UsersPage.jsx — (manager) staff accounts: roles, active, PIN reset, history.
+
 import { useState } from "react";
 import useApi from "../../hooks/useApi";
 import useGlobalReducer from "../../hooks/useGlobalReducer";
@@ -84,7 +84,7 @@ export default function UsersPage() {
                     </div>
                   </div>
 
-                  {/* Controls: under the name on a phone, on the right on a computer */}
+
                   <div className="col-12 col-lg-auto">
                     <div className="d-flex flex-wrap align-items-center gap-2">
                       <select

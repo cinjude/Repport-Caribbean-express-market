@@ -1,5 +1,3 @@
-// useRefreshUnread.js — ask the API how many shift notes are unread,
-// and update the badge in the sidebar.
 import { useCallback } from "react";
 import useGlobalReducer from "./useGlobalReducer";
 import { getUnreadCount } from "../services/notesApi";

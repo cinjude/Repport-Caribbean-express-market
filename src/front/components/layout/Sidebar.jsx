@@ -1,9 +1,4 @@
-// Sidebar.jsx — the dark green menu. Its links depend on the role
-// (see utils/navigation.js).
-//
-// "offcanvas-lg" is Bootstrap's responsive menu:
-//   - computer (lg and up): a normal column on the left
-//   - phone / tablet: hidden; slides in when "show" is added (open = true)
+
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import useGlobalReducer from "../../hooks/useGlobalReducer";
 import BrandLogo from "../ui/BrandLogo";
@@ -60,7 +55,7 @@ export default function Sidebar({ open, onClose }) {
         </div>
       </aside>
 
-      {/* Dark layer behind the open menu on phones. Tap it to close. */}
+      
       {open && <div className="offcanvas-backdrop fade show d-lg-none" onClick={onClose} />}
     </>
   );

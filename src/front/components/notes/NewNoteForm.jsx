@@ -1,5 +1,4 @@
-// NewNoteForm.jsx — the manager writes a note to a cashier or an agent.
-// The department is set by the backend from the person's role.
+
 import { useState } from "react";
 import useApi from "../../hooks/useApi";
 import { createNote } from "../../services/notesApi";

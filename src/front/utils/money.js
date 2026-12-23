@@ -1,9 +1,3 @@
-// money.js — money in the browser is counted in CENTS (whole numbers).
-//
-// Why? JavaScript numbers are floats: 0.1 + 0.2 = 0.30000000000000004.
-// 10 + 20 cents = 30 cents, always. Same idea as Decimal in Python.
-//
-// The API sends money as text: "1856.00"  →  toCents("1856.00") = 185600
 import { BILLS } from "./constants";
 
 export function toCents(value) {
@@ -17,22 +11,18 @@ const USD = new Intl.NumberFormat("en-US", {
   currency: "USD",
 });
 
-// 185600 → "$1,856.00"    -65 → "-$0.65"
 export function formatCents(cents) {
   return USD.format(cents / 100);
 }
 
-// "1856.00" (from the API) → "$1,856.00"
 export function formatMoney(value) {
   return formatCents(toCents(value));
 }
 
-// "+$1.00" / "-$0.65" / "$0.00"
 export function formatSigned(cents) {
   return cents > 0 ? `+${formatCents(cents)}` : formatCents(cents);
 }
 
-// While typing an amount: keep digits and ONE dot, max 2 decimals.
 export function cleanMoneyTyping(text) {
   let clean = String(text).replace(/[^0-9.]/g, "");
   const dot = clean.indexOf(".");
@@ -47,8 +37,6 @@ export function cleanMoneyTyping(text) {
 }
 
 export const toInt = (value) => parseInt(value, 10) || 0;
-
-// ---- bill counts: { 100: "7", 50: "1", ... } (what the inputs hold) ----
 
 export function billsFromServer(bills = []) {
   const quantities = {};

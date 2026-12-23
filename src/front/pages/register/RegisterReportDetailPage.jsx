@@ -1,6 +1,4 @@
-// RegisterReportDetailPage.jsx — one register report, by id.
-//   - Cashier: her own past reports (read only once submitted).
-//   - Manager: any report + Review, Reopen (with a reason) and the History.
+
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import useApi from "../../hooks/useApi";
@@ -28,7 +26,7 @@ export default function RegisterReportDetailPage() {
   const isOwner = report.cashier?.id === store.user.id;
   const canEdit = report.status === "draft" && (isManager || isOwner);
 
-  // After any action: keep the new report and refresh the history.
+ 
   const afterAction = (updated) => {
     setReport(updated);
     setHistoryVersion((v) => v + 1);
