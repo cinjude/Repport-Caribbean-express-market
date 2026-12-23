@@ -84,3 +84,9 @@ __pycache__/
 migrations/*
 Pipfile.lock
 package-lock.json
+
+.env
+venv/
+.venv/
+dist/
+*.db
