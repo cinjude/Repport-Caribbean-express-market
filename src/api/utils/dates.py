@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 from flask import current_app
 
-DEFAULT_TIMEZONE = "America/Port-au-Prince"
+DEFAULT_TIMEZONE = "America/New_York"
 
 
 def store_today():

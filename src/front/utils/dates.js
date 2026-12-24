@@ -1,6 +1,4 @@
-
-export const STORE_TZ = "America/Port-au-Prince";
-
+export const STORE_TZ = "America/New_York";
 
 export function storeToday() {
   return new Intl.DateTimeFormat("en-CA", {
@@ -21,12 +19,10 @@ export function storeHour() {
   );
 }
 
-
 function parseDay(isoDay) {
   const [y, m, d] = isoDay.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
-
 
 export function formatDay(isoDay) {
   if (!isoDay) return "";
@@ -45,7 +41,6 @@ export function formatShortDay(isoDay) {
   });
 }
 
-
 export function formatSlashDay(isoDay) {
   if (!isoDay) return "";
   return parseDay(isoDay).toLocaleDateString("en-US", {
@@ -54,7 +49,6 @@ export function formatSlashDay(isoDay) {
     year: "numeric",
   });
 }
-
 
 export function formatDateTime(iso) {
   if (!iso) return "";

@@ -39,7 +39,9 @@ class Config:
 
     CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:5173")
 
-    STORE_TIMEZONE = os.environ.get("STORE_TIMEZONE", "America/Port-au-Prince")
+    STORE_TIMEZONE = os.environ.get("STORE_TIMEZONE", "America/New_York")
+
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
 
 class TestConfig(Config):
